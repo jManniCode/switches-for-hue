@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6TVgWH/Ug8PkrG/6wGL6v/HTOOXLqRaF2zqXG2rqiZs='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4H7gtKT9gbYpIQfX9OsHzhY9Sry0mVRiGqhiKT1/wUA='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Switches for Hue · Android beta</title>
 <meta name="description" content="Testa Switches for Hue för Android. Join the free Android beta for Hue Tap Switch, Dimmer Switch v2 and Tap Dial.">
 <meta property="og:title" content="Switches for Hue · Android beta">
@@ -22,7 +22,13 @@
 }
 setLanguage();
 document.addEventListener('DOMContentLoaded', setLanguage);
-window.addEventListener('hashchange', setLanguage);</script>
+window.addEventListener('hashchange', setLanguage);
+// Google bekräftar inget till sidan. Markera bara nästa steg i den här fliken.
+document.addEventListener('click', event => {
+  if (!event.defaultPrevented && event.target.closest('a[data-group]')) {
+    document.documentElement.classList.add('group-opened');
+  }
+});</script>
 <style>
 :root {
   color-scheme: light dark;
@@ -66,12 +72,15 @@ ol{padding:0;list-style:none;margin:1.85rem 0 1.25rem}
 li+li{margin-top:1.4rem}
 .action{gap:.84rem;padding:.91rem 1.15rem .91rem 1rem;border-radius:1.12rem;background:var(--tint);color:var(--text);text-decoration:none;font-weight:675;line-height:1.3;font-size:1.11rem;letter-spacing:-.019em;border:1px solid var(--tone);min-height:4rem}
 .action svg{margin-left:auto}
-li:first-child .action{background:var(--action);color:var(--inverse);border-color:transparent}
+html:not(.group-opened) li:first-child .action,.group-opened li+li .action{background:var(--action);color:var(--inverse);border-color:transparent}
 .number{background:var(--soft);width:2.05rem;height:2.05rem;display:grid;place-items:center;border-radius:50%;font-size:1rem;flex:none}
-li:first-child .number{background:var(--num);box-shadow:0 0 0 1px currentColor}
+html:not(.group-opened) li:first-child .number,.group-opened li+li .number{background:var(--num);box-shadow:0 0 0 1px currentColor}
+.next,.group-opened .initial{display:none}
+.group-opened .next{display:inline;color:var(--text);font-weight:600}
 li p{font-size:1rem;color:var(--sub);margin:.58rem .2rem 0;text-wrap:pretty}
-.action:hover{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--tone)}
-.action:active{transform:translateY(1px)}
+@media (hover:hover){.action:hover{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--tone)}}
+.action{-webkit-tap-highlight-color:transparent}
+.action:active{transform:translateY(1px);box-shadow:inset 0 0 0 2px currentColor}
 details{border-top:1px solid var(--line);margin-top:1.1rem}
 summary{display:flex;cursor:pointer;align-items:center;justify-content:space-between;gap:.5rem;min-height:3.38rem;padding:.6rem .1rem;font-weight:640;line-height:1.35;list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -119,7 +128,7 @@ footer p{text-align:right}
   .action svg{width:18px}
 }
 @media(prefers-reduced-motion:reduce){.action:active{transform:none}}
-@media(forced-colors:active){.action,.number,li:first-child .action{border:1px solid ButtonText}nav a{border:1px solid transparent}html[lang=sv] nav a[lang=sv],html[lang=en] nav a[lang=en]{border:2px solid LinkText}}
+@media(forced-colors:active){.action,.number,html:not(.group-opened) li:first-child .action,.group-opened li+li .action{border:1px solid ButtonText}nav a{border:1px solid transparent}html[lang=sv] nav a[lang=sv],html[lang=en] nav a[lang=en]{border:2px solid LinkText}}
 </style>
 <noscript><style>
 #en:target~main .page[lang=sv]{display:none}
@@ -209,18 +218,18 @@ footer p{text-align:right}
       <p class="lead">Du kan prova utan Hue-brygga. Använd ditt Google Play-konto i båda stegen.</p>
       <ol role="list">
         <li>
-      <a class="action" href="https://groups.google.com/g/switches-for-hue-beta/about" rel="noopener noreferrer" target="_blank">
+      <a class="action" data-group aria-describedby="hint-sv-1" href="https://groups.google.com/g/switches-for-hue-beta/about" rel="noopener noreferrer" target="_blank">
         <span class="number" aria-hidden="true">1</span>
         <span>Gå med i testgruppen<span class="sr"> (öppnas i en ny flik)</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
       </a>
-      <p>Välj ”Gå med i grupp” hos Google och kom sedan tillbaka hit för steg 2.</p>
+      <p id="hint-sv-1"><span class="initial">Välj ”Gå med i grupp”. Bekräfta i rutan och stäng sedan gruppfliken.</span><strong class="next">Har du gått med? Fortsätt med steg 2.</strong></p>
     </li>
         <li>
-      <a class="action" href="https://play.google.com/apps/testing/se.switchesforhue.app" rel="noopener noreferrer" target="_blank">
+      <a class="action" aria-describedby="hint-sv-2" href="https://play.google.com/apps/testing/se.switchesforhue.app" rel="noopener noreferrer" target="_blank">
         <span class="number" aria-hidden="true">2</span>
         <span>Öppna Google Play<span class="sr"> (öppnas i en ny flik)</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
       </a>
-      <p>Välj ”Bli testare” och följ länken för att installera appen.</p>
+      <p id="hint-sv-2">Välj ”Bli testare” och följ länken för att installera appen.</p>
     </li>
       </ol>
       <details>
@@ -266,18 +275,18 @@ footer p{text-align:right}
       <p class="lead">You can try the demo without Hue hardware. Use your Google Play account for both steps.</p>
       <ol role="list">
         <li>
-      <a class="action" href="https://groups.google.com/g/switches-for-hue-beta/about" rel="noopener noreferrer" target="_blank">
+      <a class="action" data-group aria-describedby="hint-en-1" href="https://groups.google.com/g/switches-for-hue-beta/about" rel="noopener noreferrer" target="_blank">
         <span class="number" aria-hidden="true">1</span>
         <span>Join the test group<span class="sr"> (opens in a new tab)</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
       </a>
-      <p>Choose “Join group”, then come back here for step 2.</p>
+      <p id="hint-en-1"><span class="initial">Choose “Join group”. Confirm in the pop-up, then close the group tab.</span><strong class="next">Joined the group? Continue to step 2.</strong></p>
     </li>
         <li>
-      <a class="action" href="https://play.google.com/apps/testing/se.switchesforhue.app" rel="noopener noreferrer" target="_blank">
+      <a class="action" aria-describedby="hint-en-2" href="https://play.google.com/apps/testing/se.switchesforhue.app" rel="noopener noreferrer" target="_blank">
         <span class="number" aria-hidden="true">2</span>
         <span>Open Google Play<span class="sr"> (opens in a new tab)</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
       </a>
-      <p>Choose “Become a tester” and follow the link to install the app.</p>
+      <p id="hint-en-2">Choose “Become a tester” and follow the link to install the app.</p>
     </li>
       </ol>
       <details>
