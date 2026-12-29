@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4H7gtKT9gbYpIQfX9OsHzhY9Sry0mVRiGqhiKT1/wUA='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k5tUdY7S5rJQPQ/i5HHS5RECa2iWntJab0jx4GWXEcg='; style-src 'unsafe-inline'; img-src data: 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Switches for Hue · Android beta</title>
 <meta name="description" content="Testa Switches for Hue för Android. Join the free Android beta for Hue Tap Switch, Dimmer Switch v2 and Tap Dial.">
 <meta property="og:title" content="Switches for Hue · Android beta">
@@ -16,12 +16,45 @@
   const hash = location.hash;
   const lang = hash === '#sv' || hash === '#en' ? hash.slice(1) :
     (/^sv(-|$)/i.test(navigator.language) ? 'sv' : 'en');
+  if (document.documentElement.lang !== lang) {
+    document.querySelectorAll('dialog[open]').forEach(player => player.close());
+  }
   document.documentElement.lang = lang;
   document.title = 'Switches for Hue · ' + (lang === 'sv' ? 'Testa Android-betan' : 'Try the Android beta');
   document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.lang === lang ? 'true' : 'false'));
 }
 setLanguage();
-document.addEventListener('DOMContentLoaded', setLanguage);
+document.addEventListener('DOMContentLoaded', () => {
+  setLanguage();
+  document.querySelectorAll('.preview').forEach(link => {
+    const section = link.closest('section');
+    const dialog = section.querySelector('dialog');
+    const video = dialog.querySelector('video');
+    if (!dialog.showModal || !video.canPlayType('video/mp4')) return;
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || event.defaultPrevented) return;
+      event.preventDefault();
+      dialog.showModal();
+      if (!video.hasAttribute('src')) video.src = link.href;
+      if (video.readyState) video.currentTime = 0;
+      video.play().catch(() => { /* Keep native controls available. */ });
+    });
+    dialog.querySelector('.dismiss').addEventListener('click', () => dialog.close());
+    dialog.querySelector('.signup').addEventListener('click', () => {
+      dialog.close();
+      const step = document.documentElement.classList.contains('group-opened') ? 1 : 0;
+      section.querySelectorAll('.action')[step].focus();
+    });
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => video.pause());
+    video.addEventListener('error', () => { dialog.querySelector('.fallback').hidden = false; });
+  });
+});
 window.addEventListener('hashchange', setLanguage);
 // Google bekräftar inget till sidan. Markera bara nästa steg i den här fliken.
 document.addEventListener('click', event => {
@@ -62,7 +95,23 @@ nav a:hover,.feedback a:hover{text-decoration:underline}
 html[lang=sv] .page[lang=en],html[lang=en] .page[lang=sv]{display:none}
 html[lang=sv] nav a[lang=sv],html[lang=en] nav a[lang=en]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--tone);color:var(--tone);font-weight:750}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,7vw,6.25rem);padding:clamp(2rem,4vw,3.8rem) 0;align-items:start}
-.columns>section{min-width:0}
+.columns>section{min-width:0;container-type:inline-size}
+.preview{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(.65rem,3cqi,1.3rem);aspect-ratio:5/2;min-height:min-content;margin:0 0 1.25rem;border-radius:1.35rem;overflow:hidden;padding:.85rem 5.2%;color:#fff8ec;background:#1b1916 url('tap-dial.webp') center/100% auto no-repeat;text-decoration:none}
+.demo-title{font-size:clamp(1.3rem,7cqi,2.4rem);line-height:1.07;font-weight:710;letter-spacing:-.043em}
+.demo-title span{color:#fad5a0}
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:2.33rem;padding:.38rem .9rem;gap:.45rem;background:#f4d4a3;color:#251a0f;font-weight:675;border-radius:3rem;line-height:1.2}
+.preview:hover .play,.preview:focus-visible .play{background:#ffedcd}
+dialog{container-type:inline-size;border:none;border-radius:1.15rem;overflow:auto;padding:0;background:#111110;color:#f8f6f1;width:min(34rem,calc(100vw - 1rem),max(17rem, 78dvh - 7rem));max-width:100%;max-height:96dvh}
+dialog::backdrop{background:rgb(0 0 0/.78)}
+html:has(dialog[open]){overflow:hidden}
+.film-bar{display:flex;flex-wrap:wrap;justify-content:space-between;padding:.3rem .6rem;gap:.2rem;align-items:center}
+.film-bar button,.fallback:not([hidden]){min-height:44px;min-width:44px;color:#ffdaa4;display:flex;align-items:center;gap:.4rem;padding:.45rem .6rem;border:none;border-radius:.68rem;cursor:pointer;background:transparent;font:inherit;font-weight:620}
+.film-bar button:first-child{color:#faf8f3}
+.film-bar button:hover{background:#312e2b}
+dialog :focus-visible{outline:2px solid #fad5a0;outline-offset:-3px}
+dialog video{display:block;width:100%;height:auto;height:calc(125cqi + 62px);aspect-ratio:4/5;background:#111110;object-fit:contain;object-position:center top}
+@container(max-width:19rem){.preview{border-radius:1rem;padding-block:.72rem}.play{min-height:2rem;font-size:.87rem;padding:.35rem .7rem}.demo-title{font-size:1.18rem}}
+@container(max-width:14rem){.preview{background-position:right -1rem center}.demo-title{font-size:1.05rem;text-shadow:0 0 6px black}}
 .tag{font-weight:700;color:var(--tone);letter-spacing:.04em}
 h1,h2{line-height:1.14;letter-spacing:-.043em;font-weight:710;text-wrap:balance}
 h1{font-size:clamp(2.2rem,4.35vw,3.34rem);margin:.6rem 0 .95rem}
@@ -213,6 +262,19 @@ footer p{text-align:right}
 <div class="page" lang="sv">
   <div class="columns">
     <section aria-labelledby="heading-sv">
+      <a class="preview" href="Tap-Dial-SV.mp4" aria-describedby="description-sv">
+        <span class="demo-title">En Tap Dial.<br><span>Två rum.</span></span>
+        <span class="play"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16"><path d="M3 2Q3 .6 4.3 1.3L14 7Q15.5 8 14 9L4.3 14.7Q3 15.4 3 14Z" fill="currentColor"/></svg>Spela · 12 s</span>
+      </a>
+      <span class="sr" id="description-sv">Simulering. Knapp 2 väljer köket utan att ändra ljuset. Vredet dimrar bara köket. Knapp 1 väljer vardagsrummet där vredet nu höjer ljuset.</span>
+      <dialog aria-label="Tap Dial · 12 s" aria-describedby="description-sv">
+        <div class="film-bar">
+          <button type="button" class="dismiss"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="m4 4 12 12M4 16 16 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Stäng</button>
+          <button type="button" class="signup">Till anmälan<span aria-hidden="true">→</span></button>
+        </div>
+        <video playsinline controls muted preload="none" width="1080" height="1350" aria-label="Tap Dial" aria-describedby="description-sv"></video>
+        <a class="fallback" hidden href="Tap-Dial-SV.mp4">Öppna filmen direkt</a>
+      </dialog>
       <p class="tag">Gratis · 18+</p>
       <h1 id="heading-sv">Testa Android-betan</h1>
       <p class="lead">Du kan prova utan Hue-brygga. Använd ditt Google Play-konto i båda stegen.</p>
@@ -270,6 +332,19 @@ footer p{text-align:right}
 <div class="page" lang="en">
   <div class="columns">
     <section aria-labelledby="heading-en">
+      <a class="preview" href="Tap-Dial-EN.mp4" aria-describedby="description-en">
+        <span class="demo-title">One Tap Dial.<br><span>Two rooms.</span></span>
+        <span class="play"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16"><path d="M3 2Q3 .6 4.3 1.3L14 7Q15.5 8 14 9L4.3 14.7Q3 15.4 3 14Z" fill="currentColor"/></svg>Play · 12 s</span>
+      </a>
+      <span class="sr" id="description-en">Simulation. Button 2 selects the kitchen without changing the lights. The dial dims just the kitchen. Button 1 selects the living room so the dial can brighten it.</span>
+      <dialog aria-label="Tap Dial · 12 s" aria-describedby="description-en">
+        <div class="film-bar">
+          <button type="button" class="dismiss"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="m4 4 12 12M4 16 16 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Close</button>
+          <button type="button" class="signup">Go to sign-up<span aria-hidden="true">→</span></button>
+        </div>
+        <video playsinline controls muted preload="none" width="1080" height="1350" aria-label="Tap Dial" aria-describedby="description-en"></video>
+        <a class="fallback" hidden href="Tap-Dial-EN.mp4">Open the video directly</a>
+      </dialog>
       <p class="tag">Free · 18+</p>
       <h1 id="heading-en">Try the Android beta</h1>
       <p class="lead">You can try the demo without Hue hardware. Use your Google Play account for both steps.</p>
