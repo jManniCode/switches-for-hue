@@ -80,6 +80,7 @@ details[open] summary::after{transform:rotate(225deg);margin-bottom:-.23rem}
 details p{margin:0 0 .78rem;color:var(--sub)}
 .art{display:block;width:100%;height:auto;max-height:12.5rem;margin:0 auto 1.36rem;border-radius:1.4rem;background:radial-gradient(ellipse at 38% 44%,#58442e,#2c2620 55%,#191918)}
 .try>p,.try dd,.feedback p,footer p{color:var(--sub)}
+.try h3{margin:1rem 0 .2rem;color:var(--tone);font-size:1.08rem;line-height:1.3}
 dt{font-weight:700;margin-top:.85rem;letter-spacing:-.015em}
 .try dd p{margin-top:.55rem}
 .feedback{border-block:1px solid var(--line);gap:2rem;padding:2rem 0;justify-content:space-between}
@@ -231,14 +232,16 @@ footer p{text-align:right}
       <svg class="art" viewBox="0 0 390 176" width="390" height="176" aria-hidden="true"><use href="#models"/></svg>
       <h2 id="try-sv">Det här kan du prova</h2>
       <p>Välj ”Prova utan brygga” för att testa ett virtuellt vred i fyra rum. Bara ljuset på skärmen ändras.</p>
+      <h3>Ett till fyra rum</h3>
+      <p class="rooms">I ett rum kan du se vad knapparna gör och dimra som vanligt med din brytare. Har du fler rum kan du växla mellan dem med Dimmer Switch v2 eller Tap Dial.</p>
       <dl>
         <dt>Hue Tap Switch</dt><dd>Se vad knapparna gör. Du kan också prova att styra riktiga lampor från mobilen. Det är en experimentell funktion.</dd>
-        <dt>Dimmer Switch v2</dt><dd>Öppna din dimmer i Mina brytare och välj Hue → Växla rum. Välj två till fyra rum och ”Håll inne Hue”.<p>Håll inne Hue och släpp för att byta rum. Solknapparna dimrar de lampor som redan lyser där. Med ”Följ valt rum” kan ett kort tryck på Hue byta scen.</p><p>Välj ”Prova på skärmen” för att testa utan att ändra ljuset hemma.</p></dd>
-        <dt>Tap Dial</dt><dd>Välj två till fyra rum. Slå på ”Välj rum först” på en knapp med scencykel om valet finns. Då väljer första trycket rum utan att ändra ljuset. Vrid för att dimra.</dd>
+        <dt>Dimmer Switch v2</dt><dd>Vill du byta rum? Öppna din dimmer och välj Hue → Växla rum. Lägg rummen i den ordning du vill ha dem.<p>Med ”Håll inne Hue” byter du rum när du släpper knappen. Solknapparna dimrar tända lampor där. Med ”Följ valt rum” kan ett kort tryck på Hue byta scen.</p><p>Välj ”Prova på skärmen” för att testa utan att ändra ljuset hemma.</p></dd>
+        <dt>Tap Dial</dt><dd>Behåll ett fast rum för vredet eller låt det följa rummet du väljer med knapparna. Med ”Välj rum först” väljer första trycket rum utan att ändra ljuset. Vrid för att dimra.</dd>
       </dl>
       <details>
         <summary>Innan du provar med en brygga</summary>
-        <p>Ställ först in rum och knappar i Philips Hue. För Växla rum behöver du Hue Bridge v2, en dimmer utan motstridiga regler och 1–10 dimbara lampor per rum. En fast scen kan avbryta ett dygnsschema som Naturligt ljus.</p><p>På Hue Bridge v2 har vi provat Dimmer Switch v2 i två rum och Tap Dial i fyra. Övriga antal rum har vi bara provat i simulering. Bridge Pro är oprövad.</p>
+        <p>Ställ först in rum och knappar i Philips Hue. För att växla mellan rum behöver du minst två dimbara rum. Dimmer Switch v2 kräver då Hue Bridge v2, 1–10 dimbara lampor per rum och inga motstridiga regler. En fast scen kan avbryta ett dygnsschema som Naturligt ljus.</p><p>På Hue Bridge v2 har vi provat Dimmer Switch v2 i två rum och Tap Dial i fyra. Övriga antal rum har vi bara provat i simulering. Bridge Pro är oprövad.</p>
         <p>Har du sparat på bryggan? Återställ i samma app på samma telefon innan du ändrar brytaren i Hue, byter telefon, rensar appdata eller avinstallerar. Vänta på bekräftelsen.</p>
         <p><strong>Dimmer Switch v2</strong> · Öppna dimmern och välj Återställ knapparna.</p>
         <p><strong>Tap Dial</strong> · Välj Brygga → Återställ vredet.</p>
@@ -286,14 +289,16 @@ footer p{text-align:right}
       <svg class="art" viewBox="0 0 390 176" width="390" height="176" aria-hidden="true"><use href="#models"/></svg>
       <h2 id="try-en">What you can try</h2>
       <p>Choose “Try without a bridge” for a virtual dial and four rooms. Only the lights on screen change.</p>
+      <h3>One to four rooms</h3>
+      <p class="rooms">In one room, check what the buttons do and dim as usual with your switch. If you have more rooms, you can switch between them with a Dimmer Switch v2 or Tap Dial.</p>
       <dl>
         <dt>Hue Tap Switch</dt><dd>See what your buttons do. You can also try experimental phone controls that affect real lights.</dd>
-        <dt>Dimmer Switch v2</dt><dd>Open your dimmer in My switches and choose Hue → Switch rooms. Pick two to four rooms and select “Hold Hue”.<p>Hold and release Hue to switch rooms. The sun buttons dim the lights that are already on there. With “Follow selected room”, a tap on Hue can change the scene.</p><p>Choose “Try on screen” to test without changing your lights at home.</p></dd>
-        <dt>Tap Dial</dt><dd>Choose two to four rooms. On a button with a scene cycle, turn on “Select room first” if available. The first press now picks a room without changing the lights. Turn the ring to dim.</dd>
+        <dt>Dimmer Switch v2</dt><dd>Want to switch rooms? Open your dimmer and choose Hue → Switch rooms. Put the rooms in the order you want.<p>With “Hold Hue”, you switch rooms when you release the button. The sun buttons dim the lights that are on there. With “Follow selected room”, a tap on Hue can change the scene.</p><p>Choose “Try on screen” to test without changing your lights at home.</p></dd>
+        <dt>Tap Dial</dt><dd>Keep the dial assigned to one room or let it follow the room you pick with the buttons. With “Select room first”, the first press picks a room without changing the lights. Turn the ring to dim.</dd>
       </dl>
       <details>
         <summary>Before you connect a bridge</summary>
-        <p>Set up rooms and buttons in Philips Hue first. Switch rooms requires a Hue Bridge v2, a dimmer without conflicting rules and 1–10 dimmable lights per room. A fixed scene can stop a schedule such as Natural light.</p><p>On Hue Bridge v2 we tested Dimmer Switch v2 in two rooms and Tap Dial in four. We only simulated the other room counts. Bridge Pro is untested.</p>
+        <p>Set up rooms and buttons in Philips Hue first. Switching rooms requires at least two dimmable rooms. For this, Dimmer Switch v2 needs a Hue Bridge v2, 1–10 dimmable lights per room and no conflicting rules. A fixed scene can stop a schedule such as Natural light.</p><p>On Hue Bridge v2 we tested Dimmer Switch v2 in two rooms and Tap Dial in four. We only simulated the other room counts. Bridge Pro is untested.</p>
         <p>Saved to the bridge? Restore your settings in the same app on the same phone before editing the switch in Hue, changing phones, clearing app data or uninstalling. Wait for confirmation.</p>
         <p><strong>Dimmer Switch v2</strong> · Open your dimmer and choose Restore buttons.</p>
         <p><strong>Tap Dial</strong> · Choose Bridge → Restore dial.</p>
