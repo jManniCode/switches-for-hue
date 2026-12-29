@@ -1,151 +1,192 @@
-<!doctype html>
-<html lang="sv">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TNJJeKWgtG5EOUMnpxUdDJ49yOb+CU/+01C2H/0P0ro='; style-src 'unsafe-inline'; img-src data: 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Switches for Hue · Android beta</title>
-<meta name="description" content="Testa Switches for Hue för Android. Join the free Android beta for Hue Tap Switch, Dimmer Switch v2 and Tap Dial.">
-<meta property="og:title" content="Switches for Hue · Android beta">
-<meta property="og:description" content="Hue Tap Switch · Dimmer Switch v2 · Tap Dial">
-<meta property="og:url" content="https://jmannicode.github.io/switches-for-hue/beta/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23bc8738%22%3E%0A%20%20%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214.6%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M13.6%206.8a9.5%209.5%200%201%200%2011.6%2011.6M18.5%206.8a9.5%209.5%200%200%201%206.7%206.7%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.45%22%20fill%3D%22%23bc8738%22%20stroke%3D%22none%22%2F%3E%0A%3C%2Fsvg%3E">
-<script>let updateMovies = () => {};
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-23qO9yNefLCqvYJ+3kO+uIE9zg3UeQwSFvHOF/CacCo='; style-src 'unsafe-inline'; img-src data: 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"><title>Switches for Hue · Android beta</title><meta name="description" content="Testa Switches for Hue för Android. Join the free Android beta for Hue Tap Switch, Dimmer Switch v2 and Tap Dial."><meta property="og:title" content="Switches for Hue · Android beta"><meta property="og:description" content="Hue Tap Switch · Dimmer Switch v2 · Tap Dial"><meta property="og:url" content="https://jmannicode.github.io/switches-for-hue/beta/"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23bc8738%22%3E%0A%20%20%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214.6%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M13.6%206.8a9.5%209.5%200%201%200%2011.6%2011.6M18.5%206.8a9.5%209.5%200%200%201%206.7%206.7%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.45%22%20fill%3D%22%23bc8738%22%20stroke%3D%22none%22%2F%3E%0A%3C%2Fsvg%3E"><script>let updateMovies = () => {};
+let selected;
 function setLanguage() {
-  const hash = location.hash;
-  const lang = hash === '#sv' || hash === '#en' ? hash.slice(1) :
-    (/^sv(-|$)/i.test(navigator.language) ? 'sv' : 'en');
-  document.documentElement.lang = lang;
-  updateMovies();
-  document.title = 'Switches for Hue · ' + (lang === 'sv' ? 'Testa Android-betan' : 'Try the Android beta');
-  document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.lang === lang ? 'true' : 'false'));
+const match = location.hash.match(/^#(sv|en)(?:-(dimmer|lights))?$/);
+const lang = match ? match[1] : (/^sv(-|$)/i.test(navigator.language) ? 'sv' : 'en');
+selected = match?.[2] || 'dial';
+document.documentElement.lang = lang;
+document.title = 'Switches for Hue · ' + (lang === 'sv' ? 'Testa Android-betan' : 'Try the Android beta');
+document.querySelectorAll('nav a').forEach(a => {
+a.setAttribute('aria-current', a.lang === lang ? 'true' : 'false');
+a.hash = a.lang + (selected === 'dial' ? '' : '-' + selected);
+});
+updateMovies();
 }
 setLanguage();
 document.addEventListener('DOMContentLoaded', () => {
-  setLanguage();
-  const quiet = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)');
-  const connection = navigator.connection;
-  const limited = () => quiet.matches || connection?.saveData;
-  let paused = false;
-  const updates = [];
-  document.querySelectorAll('.movie').forEach(box => {
-    const link = box.querySelector('.preview');
-    const page = box.closest('.page');
-    const film = box.querySelector('.film');
-    const video = box.querySelector('video');
-    if (!video.canPlayType('video/mp4')) return;
-    const toggle = box.querySelector('.toggle');
-    const meter = box.querySelector('progress');
-    let onScreen = !('IntersectionObserver' in window);
-    let requested = false, blocked = false, failed = false;
-    function show() {
-      film.hidden = false;
-      link.hidden = true;
-    }
-    function syncButton() {
-      toggle.classList.toggle('running',!video.paused);
-    }
-    function start() {
-      show();
-      video.muted = true;
-      video.loop = !limited();
-      if (!video.hasAttribute('src')) video.src = link.href;
-      video.play().catch(error => {
-        if (error.name === 'AbortError' || failed) return;
-        blocked = true;
-        syncButton();
-        if (!requested) {
-          video.pause();
-          film.hidden = true;
-          link.hidden = false;
-        } else {
-          box.querySelector('.fallback').hidden = false;
-        }
-      });
-    }
-    function update() {
-      const current = page.lang === document.documentElement.lang;
-      if (!current) requested = false;
-      const allowed = current && !failed && (!limited() || requested);
-      if (allowed && !blocked && (!paused || video.hasAttribute('src'))) show();
-      if (!allowed || document.hidden || !onScreen || paused) video.pause();
-      else if (!blocked && video.paused) start();
-    }
-    function togglePlay() {
-      if (!video.paused) {
-        paused = true;
-        video.pause();
-        syncButton();
-      } else {
-        requested = true;
-        paused = blocked = false;
-        start();
-      }
-    }
-    link.addEventListener('click', event => {
-      if (failed || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      event.preventDefault();
-      togglePlay();
-      toggle.focus({preventScroll:true});
-    });
-    toggle.addEventListener('click', togglePlay);
-    video.addEventListener('click', togglePlay);
-    video.addEventListener('play', syncButton);
-    video.addEventListener('pause', syncButton);
-    video.addEventListener('ended', () => { requested = false; syncButton(); });
-    video.addEventListener('timeupdate', () => { meter.value = video.currentTime; });
-    video.addEventListener('error', () => {
-      failed = true;
-      const focused = film.contains(document.activeElement);
-      film.hidden = true;
-      link.hidden = false;
-      link.querySelector('.watch-label').textContent = box.querySelector('.fallback').textContent;
-      if (focused) link.focus();
-    });
-    box.querySelector('.signup').addEventListener('click', () => {
-      const step = document.documentElement.classList.contains('group-opened') ? 1 : 0;
-      const action = page.querySelectorAll('.action')[step];
-      action.focus({preventScroll:true});
-      if (matchMedia('(max-width:54rem)').matches) page.querySelector('h1').scrollIntoView({block:'start'});
-      action.scrollIntoView({block:'nearest'});
-    });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting && entry.intersectionRatio >= .12;
-        update();
-      }, {threshold:[0,.12]}).observe(box);
-    }
-    updates.push(update);
-  });
-  updateMovies = () => updates.forEach(update => update());
-  quiet.addEventListener?.('change', updateMovies);
-  connection?.addEventListener?.('change', updateMovies);
-  document.addEventListener('visibilitychange', updateMovies);
-  window.addEventListener('pageshow', updateMovies);
-  updateMovies();
+const quiet = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)');
+const connection = navigator.connection;
+const limited = () => quiet.matches || connection?.saveData;
+let paused = false;
+const updates = [];
+document.querySelectorAll('.movie').forEach(box => {
+const page = box.closest('.page');
+const choices = [...box.querySelectorAll('.clips a')];
+const link = box.querySelector('.preview');
+const film = box.querySelector('.film');
+const video = box.querySelector('video');
+if (!video.canPlayType('video/mp4')) return;
+const toggle = box.querySelector('.toggle');
+const meter = box.querySelector('progress');
+const fallback = box.querySelector('.fallback');
+const label = link.querySelector('.watch-label');
+const note = box.querySelector('.lab-note');
+let onScreen = !('IntersectionObserver' in window);
+let active, requested = false, blocked = false, failed = false;
+function select(choice) {
+video.pause();
+if (video.hasAttribute('src')) {
+video.removeAttribute('src');
+video.load();
+}
+active = choice;
+requested = blocked = failed = false;
+const {id,title,sub,duration} = choice.dataset;
+choices.forEach(a => a.setAttribute('aria-current',String(a === choice)));
+box.dataset.current = id;
+note.hidden = id !== 'lights';
+link.href = fallback.href = choice.href;
+fallback.hidden = true;
+for (const element of [link, video]) {
+element.setAttribute('aria-describedby',choice.getAttribute('aria-describedby'));
+}
+link.querySelector('.demo-title').firstChild.textContent = title;
+link.querySelector('.demo-title span').textContent = sub;
+label.textContent = toggle.querySelector('.start').textContent.trim() + ' · ' + duration + ' s';
+video.setAttribute('aria-label',choice.firstElementChild.textContent + ' · ' + duration + ' s');
+meter.max = +duration;
+meter.value = 0;
+film.hidden = true;
+link.hidden = false;
+syncButton();
+}
+function show() {
+film.hidden = false;
+link.hidden = true;
+}
+function syncButton() {
+toggle.classList.toggle('running',!video.paused);
+}
+function start() {
+show();
+video.muted = true;
+video.loop = !limited();
+if (!video.hasAttribute('src')) video.src = link.href;
+const playing = active;
+video.play().catch(error => {
+if (error.name === 'AbortError' || failed || active !== playing) return;
+blocked = true;
+syncButton();
+if (!requested) {
+video.pause();
+film.hidden = true;
+link.hidden = false;
+} else {
+fallback.hidden = false;
+}
+});
+}
+function update() {
+const current = page.lang === document.documentElement.lang;
+if (!current) {
+video.pause();
+requested = false;
+return;
+}
+if (active?.dataset.id !== selected) select(choices.find(a=>a.dataset.id === selected));
+const allowed = !failed && (!limited() || requested);
+if (allowed && !blocked && (!paused || video.hasAttribute('src'))) show();
+if (!allowed || document.hidden || !onScreen || paused) video.pause();
+else if (!blocked && video.paused) start();
+}
+function playSelected() {
+requested = true;
+paused = blocked = false;
+start();
+}
+function togglePlay() {
+if (!video.paused) {
+paused = true;
+video.pause();
+syncButton();
+} else {
+playSelected();
+}
+}
+const follow = e => !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+choices.forEach(choice => choice.addEventListener('click', event => {
+if (!follow(event) || (choice === active && failed)) return;
+event.preventDefault();
+if (active !== choice) {
+const id = choice.dataset.id;
+history.replaceState(null, '', '#' + page.lang + (id === 'dial' ? '' : '-' + id));
+paused = true;
+setLanguage();
+}
+if (video.paused) playSelected();
+else video.currentTime = 0;
+}));
+link.addEventListener('click', event => {
+if (failed || !follow(event)) return;
+event.preventDefault();
+playSelected();
+toggle.focus({preventScroll:true});
+});
+toggle.addEventListener('click', togglePlay);
+video.addEventListener('click', togglePlay);
+video.addEventListener('play', syncButton);
+video.addEventListener('pause', syncButton);
+video.addEventListener('ended', () => { requested = false; syncButton(); });
+video.addEventListener('timeupdate', () => { meter.value = video.currentTime; });
+video.addEventListener('error', () => {
+if (!video.error) return;
+failed = true;
+const focused = film.contains(document.activeElement);
+film.hidden = true;
+link.hidden = false;
+label.textContent = fallback.textContent;
+if (focused) link.focus();
+});
+box.querySelector('.signup').addEventListener('click', () => {
+const step = document.documentElement.classList.contains('group-opened') ? 1 : 0;
+const action = page.querySelectorAll('.action')[step];
+action.focus({preventScroll:true});
+if (matchMedia('(max-width:54rem)').matches) page.querySelector('h1').scrollIntoView({block:'start'});
+action.scrollIntoView({block:'nearest'});
+});
+if ('IntersectionObserver' in window) {
+new IntersectionObserver(([entry]) => {
+onScreen = entry.isIntersecting && entry.intersectionRatio >= .12;
+update();
+}, {threshold:[0,.12]}).observe(box);
+}
+updates.push(update);
+});
+updateMovies = () => updates.forEach(update => update());
+setLanguage();
+quiet.addEventListener?.('change', updateMovies);
+connection?.addEventListener?.('change', updateMovies);
+document.addEventListener('visibilitychange', updateMovies);
+window.addEventListener('pageshow', updateMovies);
 });
 window.addEventListener('hashchange', setLanguage);
-// Google bekräftar inget till sidan. Markera bara nästa steg i den här fliken.
 document.addEventListener('click', event => {
-  if (!event.defaultPrevented && event.target.closest('a[data-group]')) {
-    document.documentElement.classList.add('group-opened');
-  }
-});</script>
-<style>
+if (!event.defaultPrevented && event.target.closest('a[data-group]')) {
+document.documentElement.classList.add('group-opened');
+}
+});</script><style>
 :root {
-  color-scheme: light dark;
-  --paper:#f7f5f0; --text:#22231f; --sub:#53554f; --tone:#794e19;
-  --line:#d5d2c8; --tint:#eee5d7; --soft:#fffdf9; --active:#f2d19d;
-  --action:#28261f; --inverse:#fffdf8; --ring:#886027; --num:#494439;
+color-scheme: light dark;
+--paper:#f7f5f0; --text:#22231f; --sub:#53554f; --tone:#794e19;
+--line:#d5d2c8; --tint:#eee5d7; --soft:#fffdf9; --active:#f2d19d;
+--action:#28261f; --inverse:#fffdf8; --ring:#886027; --num:#494439;
 }
 @media (prefers-color-scheme:dark) {
-  :root {
-    --paper:#101110; --text:#f6f5f1; --sub:#c0c0b9; --tone:#edc790;
-    --line:#3a3935; --tint:#322b20; --soft:#1d1e1c; --active:#4d3b23;
-    --action:#efd0a0; --inverse:#231f18; --ring:#ffd68f; --num:#ffdfaf;
-  }
+:root {
+--paper:#101110; --text:#f6f5f1; --sub:#c0c0b9; --tone:#edc790;
+--line:#3a3935; --tint:#322b20; --soft:#1d1e1c; --active:#4d3b23;
+--action:#efd0a0; --inverse:#231f18; --ring:#ffd68f; --num:#ffdfaf;
+}
 }
 *{box-sizing:border-box}
 body{margin:0 auto;padding:0 clamp(1rem,5vw,4rem);max-width:76rem;color:var(--text);background:var(--paper);font:1rem/1.53 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
@@ -171,6 +212,21 @@ html[lang=sv] nav a[lang=sv],html[lang=en] nav a[lang=en]{background:var(--tint)
 .try dl dt:first-child{margin-top:0}
 .movie{width:100%;max-width:29rem;justify-self:center}
 .movie [hidden]{display:none}
+.clips{display:flex;gap:.32rem;margin:0 0 .68rem;flex-wrap:wrap}
+.clips a{flex:1 0 5rem;display:grid;place-items:center;align-content:center;gap:.25rem;padding:.53rem .22rem;border-radius:.9rem;min-height:48px;color:var(--text);background:var(--soft);border:1px solid var(--line);font-size:.89rem;line-height:1.16;font-weight:650;letter-spacing:-.014em;text-align:center;text-decoration:none}
+.clips a:hover{border-color:var(--tone)}
+.clips small{display:flex;align-items:center;justify-content:center;gap:.34rem;color:var(--sub);font-size:.76rem;letter-spacing:0;font-weight:525}
+.clips small::before{content:'';border-block:.32em solid transparent;border-left:.53em solid currentColor}
+.clips a[aria-current=true]{border-color:var(--tone);background:var(--tint);box-shadow:inset 0 0 0 .5px var(--tone)}
+.clips a[aria-current=true] small,.clips a[aria-current=true] span{color:var(--tone);font-weight:710}
+.clips a[aria-current=true] small::before{width:.74em;height:.74em;background:currentColor;border-radius:50%;border:0}
+@media(forced-colors:active){.clips a[aria-current=true]{border:2px solid LinkText;text-decoration:underline}}
+@container(max-width:19rem){.clips a{font-size:.82rem}}
+@container(max-width:15.9rem){.clips a{display:flex;gap:.7rem;justify-content:space-between;padding-inline:.5rem;flex-basis:100%}}
+.lab-note{color:var(--tone);font-size:.94rem;line-height:1.42;margin:.65rem .16rem 0}
+.movie[data-current=dimmer] .preview{background-image:url('dimmer.webp')}
+.movie[data-current=lights] .preview{background-image:url('lights.webp')}
+.movie[data-current=lights] .demo-title{font-size:clamp(1.05rem,6.2cqi,1.9rem)}
 .steps{align-self:center}
 .steps h1{scroll-margin-block-start:1rem}
 .film{border-radius:1.28rem;overflow:hidden;background:#111110;color:#faf8f3;border:1px solid #393630}
@@ -182,7 +238,7 @@ progress::-moz-progress-bar{background:#fad5a0}
 .toggle>span{display:inline-flex;align-items:center;gap:.45rem}
 .toggle.running .start,.toggle:not(.running) .stop{display:none}
 @media(min-width:54.001rem){.signup span{transform:rotate(-90deg)}}
-.preview{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(.65rem,3cqi,1.3rem);aspect-ratio:5/2;min-height:min-content;margin:0 0 1.25rem;border-radius:1.35rem;overflow:hidden;padding:.85rem 5.2%;color:#fff8ec;background:#1b1916 url('tap-dial.webp') center/100% auto no-repeat;text-decoration:none}
+.preview{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(.65rem,3cqi,1.3rem);aspect-ratio:5/2;min-height:min-content;margin:0;border-radius:1.35rem;overflow:hidden;padding:.85rem 5.2%;color:#fff8ec;background:#1b1916 url('tap-dial.webp') center/100% auto no-repeat;text-decoration:none}
 .demo-title{font-size:clamp(1.3rem,7cqi,2.4rem);line-height:1.07;font-weight:710;letter-spacing:-.043em}
 .demo-title span{color:#fad5a0}
 .play{display:inline-flex;align-items:center;justify-content:center;min-height:2.33rem;padding:.38rem .9rem;gap:.45rem;background:#f4d4a3;color:#251a0f;font-weight:675;border-radius:3rem;line-height:1.2}
@@ -230,282 +286,56 @@ dt{font-weight:700;margin-top:.85rem;letter-spacing:-.015em}
 footer{font-size:.875rem;gap:1.5rem;justify-content:space-between;padding:1.2rem 0 2rem}
 footer a{display:flex;align-items:center;min-height:44px;font-weight:620;flex:none}
 footer p{text-align:right}
+@media(min-width:54.001rem) and (max-height:54rem){
+header{padding-block:.55rem}
+.columns{padding-block:1.25rem}
+.movie{max-width:clamp(17rem,80svh - 11.25rem,29rem)}
+.steps{align-self:start}
+}
 @media(max-width:54rem) {
-  body{max-width:39rem}
-  .columns,.try{grid-template-columns:minmax(0,1fr);gap:1.35rem;padding:1.35rem 0}
-  .columns{padding-top:1rem}
-  .movie{max-width:min(100%,max(16rem,48svh))}
-  .preview{margin-bottom:0}
-  .steps{width:100%}
-  h1{font-size:clamp(1.95rem,7.65vw,2.6rem);margin:.34rem 0 .75rem}
-  .lead{max-width:none;font-size:1.06rem}
-  ol{margin:1.38rem 0 .95rem}
-  li+li{margin-top:1.1rem}
-  li p{margin-top:.45rem}
-  .feedback,footer{align-items:flex-start;flex-direction:column;gap:.48rem;padding:1.4rem 0}
-  footer{padding:.45rem 0 2rem}
-  footer p{text-align:left}
-  .action{font-size:1.03rem;padding:.8rem .85rem;gap:.66rem;min-height:3.75rem}
-  .art{margin-bottom:1.25rem}
+body{max-width:39rem}
+.columns,.try{grid-template-columns:minmax(0,1fr);gap:1.35rem;padding:1.35rem 0}
+.columns{padding-top:1rem}
+.movie{max-width:min(100%,max(16rem,44svh))}
+.preview{margin-bottom:0}
+.steps{width:100%}
+h1{font-size:clamp(1.95rem,7.65vw,2.6rem);margin:.34rem 0 .75rem}
+.lead{max-width:none;font-size:1.06rem}
+ol{margin:1.38rem 0 .95rem}
+li+li{margin-top:1.1rem}
+li p{margin-top:.45rem}
+.feedback,footer{align-items:flex-start;flex-direction:column;gap:.48rem;padding:1.4rem 0}
+footer{padding:.45rem 0 2rem}
+footer p{text-align:left}
+.action{font-size:1.03rem;padding:.8rem .85rem;gap:.66rem;min-height:3.75rem}
+.art{margin-bottom:1.25rem}
 }
 @media(max-width:31rem) {
-  header{padding:.55rem 0}
-  .brand{font-size:1.1rem;gap:.45rem}
-  .brand svg{width:26px;height:26px}
-  .short{display:inline}
-  .long{display:none}
-  nav a{min-width:44px;padding:0 .55rem}
-  .number{width:1.8rem;height:1.8rem}
+header{padding:.55rem 0}
+.brand{font-size:1.1rem;gap:.45rem}
+.brand svg{width:26px;height:26px}
+.short{display:inline}
+.long{display:none}
+nav a{min-width:44px;padding:0 .55rem}
+.number{width:1.8rem;height:1.8rem}
 }
 @media(max-width:23rem) {
-  .brand{font-size:1rem;gap:.35rem}
-  .brand svg{width:22px;height:22px}
-  .action{font-size:1rem;padding:.7rem .75rem;gap:.55rem}
-  .action svg{width:18px}
+.brand{font-size:1rem;gap:.35rem}
+.brand svg{width:22px;height:22px}
+.action{font-size:1rem;padding:.7rem .75rem;gap:.55rem}
+.action svg{width:18px}
 }
 @media(prefers-reduced-motion:reduce){.action:active{transform:none}}
 @media(forced-colors:active){.action,.number,html:not(.group-opened) li:first-child .action,.group-opened li+li .action{border:1px solid ButtonText}nav a{border:1px solid transparent}html[lang=sv] nav a[lang=sv],html[lang=en] nav a[lang=en]{border:2px solid LinkText}}
-</style>
-<noscript><style>
-#en:target~main .page[lang=sv]{display:none}
-#en:target~main .page[lang=en]{display:block}
-#en:target~header nav a[lang=sv]{box-shadow:none;background:none;color:var(--sub);font-weight:600}
-#en:target~header nav a[lang=en]{box-shadow:inset 0 0 0 1px var(--tone);background:var(--tint);color:var(--tone);font-weight:750}
-</style></noscript>
-</head>
-<body>
-<span class="marker" id="sv"></span><span class="marker" id="en"></span>
-<svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="models" viewBox="0 0 390 176">
-  <defs>
-    <linearGradient id="pearl" x1=".2" y1="0" x2=".8" y2="1">
-      <stop stop-color="#fff"/><stop offset=".38" stop-color="#f7f7f6"/><stop offset="1" stop-color="#cccfd1"/>
-    </linearGradient>
-    <radialGradient id="tap" cx=".28" cy=".2" r=".89">
-      <stop stop-color="#fff"/><stop offset=".7" stop-color="#ecece7"/><stop offset="1" stop-color="#c5c6c2"/>
-    </radialGradient>
-    <linearGradient id="seam" x2=".4" y2="1">
-      <stop stop-color="#868686"/><stop offset="1" stop-color="#fff"/>
-    </linearGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2=".64" y2="1">
-      <stop stop-color="#a8a39c"/><stop offset=".23" stop-color="#5a5955"/><stop offset=".6" stop-color="#1f1d1b"/><stop offset="1" stop-color="#5f5b52"/>
-    </linearGradient>
-    <linearGradient id="key" x1="0" y1="0" x2=".76" y2="1">
-      <stop stop-color="#514e49"/><stop offset=".6" stop-color="#2b2a29"/><stop offset="1" stop-color="#181817"/>
-    </linearGradient>
-    <filter id="depth" x="-80%" y="-50%" width="260%" height="220%">
-      <feDropShadow dx="0" dy="7" stdDeviation="5.5" flood-color="#180f07" flood-opacity=".36"/>
-      <feDropShadow dx="0" dy="1.2" stdDeviation="1.3" flood-color="#0b0703" flood-opacity=".34"/>
-    </filter>
-    <g id="sun" stroke="#52565d" stroke-linecap="round" stroke-width="1.4">
-      <circle r="2.9" fill="#52565d"/><path d="M0 -5.2v-2.2" transform="rotate(0)"/><path d="M0 -5.2v-2.2" transform="rotate(45)"/><path d="M0 -5.2v-2.2" transform="rotate(90)"/><path d="M0 -5.2v-2.2" transform="rotate(135)"/><path d="M0 -5.2v-2.2" transform="rotate(180)"/><path d="M0 -5.2v-2.2" transform="rotate(225)"/><path d="M0 -5.2v-2.2" transform="rotate(270)"/><path d="M0 -5.2v-2.2" transform="rotate(315)"/>
-    </g>
-  </defs>
-  <g transform="translate(78 88) rotate(-10)" filter="url(#depth)">
-    <circle cy="3" r="56" fill="#92948f"/>
-    <circle r="56" fill="url(#pearl)" stroke="#bcbcb8" stroke-width=".6"/>
-    <circle r="52" fill="url(#tap)" stroke="#c7c7c2" stroke-width=".7"/>
-    <g fill="#797974"><g transform="translate(0 -26)"><circle cx="0" cy="0" r="1.15"/></g></g>
-    <g transform="translate(-29 -3)">
-      <circle cy=".6" r="15.6" fill="url(#seam)"/><circle cy="-.3" r="13.8" fill="url(#tap)" stroke="#a3a29f" stroke-width=".5"/>
-      <g fill="#6a6b68"><g transform="translate(0 0)"><circle cx="0" cy="-2.1" r="1.15"/><circle cx="0" cy="2.1" r="1.15"/></g></g></g><g transform="translate(0 26)">
-      <circle cy=".6" r="15.6" fill="url(#seam)"/><circle cy="-.3" r="13.8" fill="url(#tap)" stroke="#a3a29f" stroke-width=".5"/>
-      <g fill="#6a6b68"><g transform="translate(0 0)"><circle cx="-2.1" cy="-2.1" r="1.15"/><circle cx="2.1" cy="0" r="1.15"/><circle cx="-2.1" cy="2.1" r="1.15"/></g></g></g><g transform="translate(29 -3)">
-      <circle cy=".6" r="15.6" fill="url(#seam)"/><circle cy="-.3" r="13.8" fill="url(#tap)" stroke="#a3a29f" stroke-width=".5"/>
-      <g fill="#6a6b68"><g transform="translate(0 0)"><circle cx="-2" cy="-2" r="1.15"/><circle cx="2" cy="-2" r="1.15"/><circle cx="-2" cy="2" r="1.15"/><circle cx="2" cy="2" r="1.15"/></g></g></g>
-  </g>
-  <g transform="translate(191 84) rotate(3)" filter="url(#depth)">
-    <rect x="-30" y="-66" width="60" height="137" rx="8" fill="#9c9b9b"/>
-    <rect x="-30" y="-69" width="60" height="137" rx="8" fill="url(#pearl)" stroke="#d4d4d4" stroke-width=".8"/>
-    <rect x="-27.8" y="-66" width="55.6" height="131" rx="6" fill="#838488"/>
-    <path d="M-27 -25V-59Q-27 -65 -21 -65H21Q27 -65 27 -59V-25Z" fill="url(#pearl)"/>
-    <rect x="-27" y="-24" width="54" height="47" fill="url(#pearl)"/>
-    <path d="M-27 24H27V58Q27 64 21 64H-21Q-27 64 -27 58Z" fill="url(#pearl)"/>
-    <path d="M0 -52v7M-3.8 -49a6.1 6.1 0 1 0 7.6 0" fill="none" stroke="#575b60" stroke-width="1.65" stroke-linecap="round"/>
-    <use href="#sun" transform="translate(0 -12)"/><use href="#sun" transform="translate(0 11.7) scale(.73)"/>
-  </g>
-  <g transform="translate(307 87) rotate(11)" filter="url(#depth)">
-    <circle cy="3" r="59" fill="#10100f"/>
-    <circle r="59" fill="#111110" stroke="url(#rim)" stroke-width="1.1"/>
-    <circle r="54.7" fill="none" stroke="url(#rim)" stroke-width="6.8" stroke-dasharray=".84 .858"/>
-    <circle r="50" fill="#080807" stroke="#090807"/>
-    <circle r="48.6" fill="url(#key)" stroke="url(#rim)" stroke-width="1.2"/>
-    <path d="M-49 0H49M0 -49V49" stroke="#070706" stroke-width="1.6"/>
-    <path d="M-48 1H48M1 -48V48" stroke="#67645f" stroke-opacity=".6" stroke-width=".5"/>
-    <g fill="#faf6ea"><g transform="translate(-20 -20)"><circle cx="0" cy="0" r="1.15"/></g><g transform="translate(20 -20)"><circle cx="0" cy="-2.1" r="1.15"/><circle cx="0" cy="2.1" r="1.15"/></g><g transform="translate(-20 20)"><circle cx="-2.1" cy="-2.1" r="1.15"/><circle cx="2.1" cy="0" r="1.15"/><circle cx="-2.1" cy="2.1" r="1.15"/></g><g transform="translate(20 20)"><circle cx="-2" cy="-2" r="1.15"/><circle cx="2" cy="-2" r="1.15"/><circle cx="-2" cy="2" r="1.15"/><circle cx="2" cy="2" r="1.15"/></g></g>
-  </g>
-</symbol></svg>
-<header>
-  <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor">
-  <circle cx="16" cy="16" r="14.6" stroke-width="1.5"/>
-  <path d="M13.6 6.8a9.5 9.5 0 1 0 11.6 11.6M18.5 6.8a9.5 9.5 0 0 1 6.7 6.7" stroke-width="1.75" stroke-linecap="round"/>
-  <circle cx="16" cy="16" r="2.45" fill="currentColor" stroke="none"/>
-</svg> Switches for Hue</div>
-  <nav aria-label="Språk / Language">
-    <a href="#sv" hreflang="sv" lang="sv" aria-label="Svenska"><span class="short">SV</span><span class="long">Svenska</span></a>
-    <a href="#en" hreflang="en" lang="en" aria-label="English"><span class="short">EN</span><span class="long">English</span></a>
-  </nav>
-</header>
-<main>
-<div class="page" lang="sv">
-  <div class="columns">
-    <div class="movie">
-      <a class="preview" href="Tap-Dial-SV.mp4" aria-describedby="description-sv">
-        <span class="demo-title">En Tap Dial.<br><span>Två rum.</span></span>
-        <span class="play"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16"><path d="M3 2Q3 .6 4.3 1.3L14 7Q15.5 8 14 9L4.3 14.7Q3 15.4 3 14Z" fill="currentColor"/></svg><span class="watch-label">Spela · 12 s</span></span>
-      </a>
-      <span class="sr" id="description-sv">Simulering. Knapp 2 väljer köket utan att ändra ljuset. Vredet dimrar bara köket. Knapp 1 väljer vardagsrummet där vredet nu höjer ljuset.</span>
-      <div class="film" hidden>
-        <video playsinline loop muted preload="none" width="1080" height="1350" aria-label="Tap Dial · 12 s" aria-describedby="description-sv"></video>
-        <progress aria-hidden="true" max="12" value="0"></progress>
-        <div class="film-bar">
-          <button type="button" class="toggle">
-            <span class="stop"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>Pausa</span>
-            <span class="start"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 2Q3 .6 4.3 1.3L14 7Q15.5 8 14 9L4.3 14.7Q3 15.4 3 14Z" fill="currentColor"/></svg>Spela</span>
-          </button>
-          <button type="button" class="signup">Till anmälan<span aria-hidden="true">↓</span></button>
-        </div>
-        <a class="fallback" hidden href="Tap-Dial-SV.mp4">Öppna filmen direkt</a>
-      </div>
-    </div>
-    <section aria-labelledby="heading-sv" class="steps">
-      <p class="tag">Gratis · 18+</p>
-      <h1 id="heading-sv">Testa Android-betan</h1>
-      <p class="lead">Du kan prova utan Hue-brygga. Använd ditt Google Play-konto i båda stegen.</p>
-      <ol role="list">
-        <li>
-      <a class="action" data-group aria-describedby="hint-sv-1" href="https://groups.google.com/g/switches-for-hue-beta/about" rel="noopener noreferrer" target="_blank">
-        <span class="number" aria-hidden="true">1</span>
-        <span>Gå med i testgruppen<span class="sr"> (öppnas i en ny flik)</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
-      </a>
-      <p id="hint-sv-1"><span class="initial">Välj ”Gå med i grupp”. Bekräfta i rutan och stäng sedan gruppfliken.</span><strong class="next">Har du gått med? Fortsätt med steg 2.</strong></p>
-    </li>
-        <li>
-      <a class="action" aria-describedby="hint-sv-2" href="https://play.google.com/apps/testing/se.switchesforhue.app" rel="noopener noreferrer" target="_blank">
-        <span class="number" aria-hidden="true">2</span>
-        <span>Öppna Google Play<span class="sr"> (öppnas i en ny flik)</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
-      </a>
-      <p id="hint-sv-2">Välj ”Bli testare” och följ länken för att installera appen.</p>
-    </li>
-      </ol>
-      <details>
-        <summary>Står det ”App not available”?</summary>
-        <p>Kontrollera att du gick med i gruppen i steg 1. Jämför kontot i gruppen med det i webbläsaren och i Play Butik. Välj samma konto på alla tre ställena och öppna steg 2 igen.</p><p>Om Google döljer gruppens konversationer kan du ändå fortsätta. Du behöver bara vara medlem.</p>
-      </details>
-    </section>
-  </div>
-  <section aria-labelledby="try-sv" class="try">
-    <div>
-      <svg class="art" viewBox="0 0 390 176" width="390" height="176" aria-hidden="true"><use href="#models"/></svg>
-      <h2 id="try-sv">Det här kan du prova</h2>
-      <p>Välj ”Prova utan brygga” för att testa ett virtuellt vred i fyra rum. Bara ljuset på skärmen ändras.</p>
-      <h3>Ett till fyra rum</h3>
-      <p class="rooms">I ett rum kan du se vad knapparna gör och dimra som vanligt med din brytare. Har du fler rum kan du växla mellan dem med Dimmer Switch v2 eller Tap Dial.</p>
-    </div>
-    <div>
-      <dl>
-        <dt>Hue Tap Switch</dt><dd>Se vad knapparna gör. Du kan också prova att styra riktiga lampor från mobilen. Det är en experimentell funktion.</dd>
-        <dt>Dimmer Switch v2</dt><dd>Vill du byta rum? Öppna din dimmer och välj Hue → Växla rum. Lägg rummen i den ordning du vill ha dem.<p>Med ”Håll inne Hue” byter du rum när du släpper knappen. Solknapparna dimrar tända lampor där. Med ”Följ valt rum” kan ett kort tryck på Hue byta scen.</p><p>Välj ”Prova på skärmen” för att testa utan att ändra ljuset hemma.</p></dd>
-        <dt>Tap Dial</dt><dd>Behåll ett fast rum för vredet eller låt det följa rummet du väljer med knapparna. Med ”Välj rum först” väljer första trycket rum utan att ändra ljuset. Vrid för att dimra.</dd>
-      </dl>
-      <details>
-        <summary>Innan du provar med en brygga</summary>
-        <p>Ställ först in rum och knappar i Philips Hue. För att växla mellan rum behöver du minst två dimbara rum. Dimmer Switch v2 kräver då Hue Bridge v2, 1–10 dimbara lampor per rum och inga motstridiga regler. En fast scen kan avbryta ett dygnsschema som Naturligt ljus.</p><p>På Hue Bridge v2 har vi provat Dimmer Switch v2 i två rum och Tap Dial i fyra. Övriga antal rum har vi bara provat i simulering. Bridge Pro är oprövad.</p>
-        <p>Har du sparat på bryggan? Återställ i samma app på samma telefon innan du ändrar brytaren i Hue, byter telefon, rensar appdata eller avinstallerar. Vänta på bekräftelsen.</p>
-        <p><strong>Dimmer Switch v2</strong> · Öppna dimmern och välj Återställ knapparna.</p>
-        <p><strong>Tap Dial</strong> · Välj Brygga → Återställ vredet.</p>
-      </details>
-    </div>
-  </section>
-  <section class="feedback" aria-labelledby="feedback-sv">
-    <div><h2 id="feedback-sv">Vad önskar du att din brytare kunde göra?</h2><p>Prova gärna appen några gånger och stanna kvar i testet i minst 14 dagar. Berätta vilken brytare du har, vilken knapp du vill trycka på och vad som ska hända.</p></div>
-    <a href="mailto:manniappstudio@gmail.com?subject=Switches%20for%20Hue%20beta">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" height="21"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Mejla ditt förslag</a>
-  </section>
-  <footer>
-    <a href="https://jmannicode.github.io/switches-for-hue/#sv" rel="noreferrer">Integritetspolicy</a>
-    <p>Fristående app från Manni App Studio. Signify ansvarar inte för appen. GitHub Pages sparar besökares IP-adress för säkerhetsändamål.</p>
-  </footer>
-</div>
-<div class="page" lang="en">
-  <div class="columns">
-    <div class="movie">
-      <a class="preview" href="Tap-Dial-EN.mp4" aria-describedby="description-en">
-        <span class="demo-title">One Tap Dial.<br><span>Two rooms.</span></span>
-        <span class="play"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 16 16"><path d="M3 2Q3 .6 4.3 1.3L14 7Q15.5 8 14 9L4.3 14.7Q3 15.4 3 14Z" fill="currentColor"/></svg><span class="watch-label">Play · 12 s</span></span>
-      </a>
-      <span class="sr" id="description-en">Simulation. Button 2 selects the kitchen without changing the lights. The dial dims just the kitchen. Button 1 selects the living room so the dial can brighten it.</span>
-      <div class="film" hidden>
-        <video playsinline loop muted preload="none" width="1080" height="1350" aria-label="Tap Dial · 12 s" aria-describedby="description-en"></video>
-        <progress aria-hidden="true" max="12" value="0"></progress>
-        <div class="film-bar">
-          <button type="button" class="toggle">
-            <span class="stop"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>Pause</span>
-            <span class="start"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 2Q3 .6 4.3 1.3L14 7Q15.5 8 14 9L4.3 14.7Q3 15.4 3 14Z" fill="currentColor"/></svg>Play</span>
-          </button>
-          <button type="button" class="signup">Go to sign-up<span aria-hidden="true">↓</span></button>
-        </div>
-        <a class="fallback" hidden href="Tap-Dial-EN.mp4">Open the video directly</a>
-      </div>
-    </div>
-    <section aria-labelledby="heading-en" class="steps">
-      <p class="tag">Free · 18+</p>
-      <h1 id="heading-en">Try the Android beta</h1>
-      <p class="lead">You can try the demo without Hue hardware. Use your Google Play account for both steps.</p>
-      <ol role="list">
-        <li>
-      <a class="action" data-group aria-describedby="hint-en-1" href="https://groups.google.com/g/switches-for-hue-beta/about" rel="noopener noreferrer" target="_blank">
-        <span class="number" aria-hidden="true">1</span>
-        <span>Join the test group<span class="sr"> (opens in a new tab)</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
-      </a>
-      <p id="hint-en-1"><span class="initial">Choose “Join group”. Confirm in the pop-up, then close the group tab.</span><strong class="next">Joined the group? Continue to step 2.</strong></p>
-    </li>
-        <li>
-      <a class="action" aria-describedby="hint-en-2" href="https://play.google.com/apps/testing/se.switchesforhue.app" rel="noopener noreferrer" target="_blank">
-        <span class="number" aria-hidden="true">2</span>
-        <span>Open Google Play<span class="sr"> (opens in a new tab)</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
-      </a>
-      <p id="hint-en-2">Choose “Become a tester” and follow the link to install the app.</p>
-    </li>
-      </ol>
-      <details>
-        <summary>Seeing “App not available”?</summary>
-        <p>Check that you joined the group in step 1. Compare the accounts you use for the group, your browser and the Play Store. Select the same account in all three places and open step 2 again.</p><p>You can continue even if Google hides the group conversations. You only need to be a member.</p>
-      </details>
-    </section>
-  </div>
-  <section aria-labelledby="try-en" class="try">
-    <div>
-      <svg class="art" viewBox="0 0 390 176" width="390" height="176" aria-hidden="true"><use href="#models"/></svg>
-      <h2 id="try-en">What you can try</h2>
-      <p>Choose “Try without a bridge” for a virtual dial and four rooms. Only the lights on screen change.</p>
-      <h3>One to four rooms</h3>
-      <p class="rooms">In one room, check what the buttons do and dim as usual with your switch. If you have more rooms, you can switch between them with a Dimmer Switch v2 or Tap Dial.</p>
-    </div>
-    <div>
-      <dl>
-        <dt>Hue Tap Switch</dt><dd>See what your buttons do. You can also try experimental phone controls that affect real lights.</dd>
-        <dt>Dimmer Switch v2</dt><dd>Want to switch rooms? Open your dimmer and choose Hue → Switch rooms. Put the rooms in the order you want.<p>With “Hold Hue”, you switch rooms when you release the button. The sun buttons dim the lights that are on there. With “Follow selected room”, a tap on Hue can change the scene.</p><p>Choose “Try on screen” to test without changing your lights at home.</p></dd>
-        <dt>Tap Dial</dt><dd>Keep the dial assigned to one room or let it follow the room you pick with the buttons. With “Select room first”, the first press picks a room without changing the lights. Turn the ring to dim.</dd>
-      </dl>
-      <details>
-        <summary>Before you connect a bridge</summary>
-        <p>Set up rooms and buttons in Philips Hue first. Switching rooms requires at least two dimmable rooms. For this, Dimmer Switch v2 needs a Hue Bridge v2, 1–10 dimmable lights per room and no conflicting rules. A fixed scene can stop a schedule such as Natural light.</p><p>On Hue Bridge v2 we tested Dimmer Switch v2 in two rooms and Tap Dial in four. We only simulated the other room counts. Bridge Pro is untested.</p>
-        <p>Saved to the bridge? Restore your settings in the same app on the same phone before editing the switch in Hue, changing phones, clearing app data or uninstalling. Wait for confirmation.</p>
-        <p><strong>Dimmer Switch v2</strong> · Open your dimmer and choose Restore buttons.</p>
-        <p><strong>Tap Dial</strong> · Choose Bridge → Restore dial.</p>
-      </details>
-    </div>
-  </section>
-  <section class="feedback" aria-labelledby="feedback-en">
-    <div><h2 id="feedback-en">What do you wish your switch could do?</h2><p>Please try the app a few times and stay enrolled for at least 14 days. Tell me which switch you have, which button you want to press and what should happen.</p></div>
-    <a href="mailto:manniappstudio@gmail.com?subject=Switches%20for%20Hue%20beta">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" height="21"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email your idea</a>
-  </section>
-  <footer>
-    <a href="https://jmannicode.github.io/switches-for-hue/#en" rel="noreferrer">Privacy policy</a>
-    <p>An independent app by Manni App Studio. Signify is not responsible for the app. GitHub Pages logs visitors’ IP addresses for security purposes.</p>
-  </footer>
-</div>
-</main>
-</body>
-</html>
+</style><noscript><style>
+:is(#en,#en-lights,#en-dimmer):target~main .page[lang=sv]{display:none}
+:is(#en,#en-lights,#en-dimmer):target~main .page[lang=en]{display:block}
+:is(#en,#en-lights,#en-dimmer):target~header nav a[lang=sv]{box-shadow:none;background:none;color:var(--sub);font-weight:600}
+:is(#en,#en-lights,#en-dimmer):target~header nav a[lang=en]{box-shadow:inset 0 0 0 1px var(--tone);background:var(--tint);color:var(--tone);font-weight:750}
+</style></noscript></head><body><span class="marker" id="sv"></span><span class="marker" id="sv-dimmer"></span><span class="marker" id="sv-lights"></span><span class="marker" id="en"></span><span class="marker" id="en-dimmer"></span><span class="marker" id="en-lights"></span><svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="triangle" viewBox="0 0 16 16"><path d="M3 2Q3 .6 4.3 1.3L14 7Q15.5 8 14 9L4.3 14.7Q3 15.4 3 14Z" fill="currentColor"/></symbol><symbol id="models" viewBox="0 0 390 176"><defs><linearGradient id="pearl" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".38" stop-color="#f7f7f6"/><stop offset="1" stop-color="#cccfd1"/></linearGradient><radialGradient id="tap" cx=".28" cy=".2" r=".89"><stop stop-color="#fff"/><stop offset=".7" stop-color="#ecece7"/><stop offset="1" stop-color="#c5c6c2"/></radialGradient><linearGradient id="seam" x2=".4" y2="1"><stop stop-color="#868686"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="rim" x1="0" y1="0" x2=".64" y2="1"><stop stop-color="#a8a39c"/><stop offset=".23" stop-color="#5a5955"/><stop offset=".6" stop-color="#1f1d1b"/><stop offset="1" stop-color="#5f5b52"/></linearGradient><linearGradient id="key" x1="0" y1="0" x2=".76" y2="1"><stop stop-color="#514e49"/><stop offset=".6" stop-color="#2b2a29"/><stop offset="1" stop-color="#181817"/></linearGradient><filter id="depth" x="-80%" y="-50%" width="260%" height="220%"><feDropShadow dx="0" dy="7" stdDeviation="5.5" flood-color="#180f07" flood-opacity=".36"/><feDropShadow dx="0" dy="1.2" stdDeviation="1.3" flood-color="#0b0703" flood-opacity=".34"/></filter><g id="sun" stroke="#52565d" stroke-linecap="round" stroke-width="1.4"><circle r="2.9" fill="#52565d"/><path d="M0 5v2.5M0-5v-2.5M5 0h2.5M-5 0h-2.5M3.6 3.6l1.7 1.7M-3.6 3.6l-1.7 1.7M3.6-3.6l1.7-1.7M-3.6-3.6l-1.7-1.7"/></g></defs><g transform="translate(78 88) rotate(-10)" filter="url(#depth)"><circle cy="3" r="56" fill="#92948f"/><circle r="56" fill="url(#pearl)" stroke="#bcbcb8" stroke-width=".6"/><circle r="52" fill="url(#tap)" stroke="#c7c7c2" stroke-width=".7"/><g fill="#797974"><g transform="translate(0 -26)"><circle cx="0" cy="0" r="1.15"/></g></g><g transform="translate(-29 -3)"><circle cy=".6" r="15.6" fill="url(#seam)"/><circle cy="-.3" r="13.8" fill="url(#tap)" stroke="#a3a29f" stroke-width=".5"/><g fill="#6a6b68"><g transform="translate(0 0)"><circle cx="0" cy="-2.1" r="1.15"/><circle cx="0" cy="2.1" r="1.15"/></g></g></g><g transform="translate(0 26)"><circle cy=".6" r="15.6" fill="url(#seam)"/><circle cy="-.3" r="13.8" fill="url(#tap)" stroke="#a3a29f" stroke-width=".5"/><g fill="#6a6b68"><g transform="translate(0 0)"><circle cx="-2.1" cy="-2.1" r="1.15"/><circle cx="2.1" cy="0" r="1.15"/><circle cx="-2.1" cy="2.1" r="1.15"/></g></g></g><g transform="translate(29 -3)"><circle cy=".6" r="15.6" fill="url(#seam)"/><circle cy="-.3" r="13.8" fill="url(#tap)" stroke="#a3a29f" stroke-width=".5"/><g fill="#6a6b68"><g transform="translate(0 0)"><circle cx="-2" cy="-2" r="1.15"/><circle cx="2" cy="-2" r="1.15"/><circle cx="-2" cy="2" r="1.15"/><circle cx="2" cy="2" r="1.15"/></g></g></g></g><g transform="translate(191 84) rotate(3)" filter="url(#depth)"><rect x="-30" y="-66" width="60" height="137" rx="8" fill="#9c9b9b"/><rect x="-30" y="-69" width="60" height="137" rx="8" fill="url(#pearl)" stroke="#d4d4d4" stroke-width=".8"/><rect x="-27.8" y="-66" width="55.6" height="131" rx="6" fill="#838488"/><path d="M-27 -25V-59Q-27 -65 -21 -65H21Q27 -65 27 -59V-25Z" fill="url(#pearl)"/><rect x="-27" y="-24" width="54" height="47" fill="url(#pearl)"/><path d="M-27 24H27V58Q27 64 21 64H-21Q-27 64 -27 58Z" fill="url(#pearl)"/><path d="M0 -52v7M-3.8 -49a6.1 6.1 0 1 0 7.6 0" fill="none" stroke="#575b60" stroke-width="1.65" stroke-linecap="round"/><use href="#sun" transform="translate(0 -12)"/><use href="#sun" transform="translate(0 11.7) scale(.73)"/></g><g transform="translate(307 87) rotate(11)" filter="url(#depth)"><circle cy="3" r="59" fill="#10100f"/><circle r="59" fill="#111110" stroke="url(#rim)" stroke-width="1.1"/><circle r="54.7" fill="none" stroke="url(#rim)" stroke-width="6.8" stroke-dasharray=".84 .858"/><circle r="50" fill="#080807" stroke="#090807"/><circle r="48.6" fill="url(#key)" stroke="url(#rim)" stroke-width="1.2"/><path d="M-49 0H49M0 -49V49" stroke="#070706" stroke-width="1.6"/><path d="M-48 1H48M1 -48V48" stroke="#67645f" stroke-opacity=".6" stroke-width=".5"/><g fill="#faf6ea"><g transform="translate(-20 -20)"><circle cx="0" cy="0" r="1.15"/></g><g transform="translate(20 -20)"><circle cx="0" cy="-2.1" r="1.15"/><circle cx="0" cy="2.1" r="1.15"/></g><g transform="translate(-20 20)"><circle cx="-2.1" cy="-2.1" r="1.15"/><circle cx="2.1" cy="0" r="1.15"/><circle cx="-2.1" cy="2.1" r="1.15"/></g><g transform="translate(20 20)"><circle cx="-2" cy="-2" r="1.15"/><circle cx="2" cy="-2" r="1.15"/><circle cx="-2" cy="2" r="1.15"/><circle cx="2" cy="2" r="1.15"/></g></g></g></symbol></svg><header><div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor"><circle cx="16" cy="16" r="14.6" stroke-width="1.5"/><path d="M13.6 6.8a9.5 9.5 0 1 0 11.6 11.6M18.5 6.8a9.5 9.5 0 0 1 6.7 6.7" stroke-width="1.75" stroke-linecap="round"/><circle cx="16" cy="16" r="2.45" fill="currentColor" stroke="none"/></svg> Switches for Hue</div><nav aria-label="Språk / Language"><a href="#sv" hreflang="sv" lang="sv" aria-label="Svenska"><span class="short">SV</span><span class="long">Svenska</span></a><a href="#en" hreflang="en" lang="en" aria-label="English"><span class="short">EN</span><span class="long">English</span></a></nav></header><main><div class="page" lang="sv"><div class="columns"><div class="movie"><div class="clips" role="group" aria-label="Välj film"><a href="Tap-Dial-SV.mp4" data-id="dial" data-title="En Tap Dial." data-sub="Två rum." data-duration="12"
+aria-describedby="alt-sv-dial"><span>Tap Dial</span><small>12 s</small></a><span class="sr" id="alt-sv-dial">Simulering. Knapp 2 väljer köket utan att ändra ljuset. Vredet dimrar bara köket. Knapp 1 väljer vardagsrummet där vredet nu höjer ljuset.</span><a href="Dimmer-v2-SV.mp4" data-id="dimmer" data-title="En dimmer." data-sub="Två rum." data-duration="14"
+aria-describedby="alt-sv-dimmer"><span>Dimmer v2</span><small>14 s</small></a><span class="sr" id="alt-sv-dimmer">Simulering av Dimmer Switch v2. Håll inne Hue och släpp för att välja köket. Lilla solen dimrar bara köket. Efter 30 sekunder styr solknapparna vardagsrummet igen.</span><a href="Tap-Dial-Lights-SV.mp4" data-id="lights" data-title="Ett rum." data-sub="Fem lampor." data-duration="12"
+aria-describedby="alt-sv-lights note-sv"><span>Välj lampor</span><small>Lab · 12 s</small></a><span class="sr" id="alt-sv-lights">Simulering i Testhem. Knapp 2 på Tap Dial väljer två av fem lampor i köket. Vredet dimrar båda pendlarna från 92 till 2 procent. De andra tre ligger kvar på 92 procent.</span></div><a class="preview" href="Tap-Dial-SV.mp4" aria-describedby="alt-sv-dial"><span class="demo-title">En Tap Dial.<br><span>Två rum.</span></span><span class="play"><svg aria-hidden="true" width="16" height="16"><use href="#triangle"/></svg><span class="watch-label">Spela · 12 s</span></span></a><div class="film" hidden><video playsinline loop muted preload="none" width="1080" height="1350" aria-label="Tap Dial · 12 s" aria-describedby="alt-sv-dial"></video><progress aria-hidden="true" max="12" value="0"></progress><div class="film-bar"><button type="button" class="toggle"><span class="stop"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>Pausa</span><span class="start"><svg aria-hidden="true" width="16" height="16"><use href="#triangle"/></svg>Spela</span></button><button type="button" class="signup">Till anmälan<span aria-hidden="true">↓</span></button></div><a class="fallback" hidden href="Tap-Dial-SV.mp4">Öppna filmen direkt</a></div><p class="lab-note" id="note-sv" hidden>Förhandstitt i Testhem. Lampval ingår ännu inte i betan på Google Play.</p></div><section aria-labelledby="heading-sv" class="steps"><p class="tag">Gratis · 18+</p><h1 id="heading-sv">Testa Android-betan</h1><p class="lead">Du kan prova utan Hue-brygga. Använd ditt Google Play-konto i båda stegen.</p><ol role="list"><li><a class="action" data-group aria-describedby="hint-sv-1" href="https://groups.google.com/g/switches-for-hue-beta/about" rel="noopener noreferrer" target="_blank"><span class="number" aria-hidden="true">1</span><span>Gå med i testgruppen<span class="sr"> (öppnas i en ny flik)</span></span><svg aria-hidden="true" width="22" height="22"><use href="#external"/></svg></a><p id="hint-sv-1"><span class="initial">Välj ”Gå med i grupp”. Bekräfta i rutan och stäng sedan gruppfliken.</span><strong class="next">Har du gått med? Fortsätt med steg 2.</strong></p></li><li><a class="action" aria-describedby="hint-sv-2" href="https://play.google.com/apps/testing/se.switchesforhue.app" rel="noopener noreferrer" target="_blank"><span class="number" aria-hidden="true">2</span><span>Öppna Google Play<span class="sr"> (öppnas i en ny flik)</span></span><svg aria-hidden="true" width="22" height="22"><use href="#external"/></svg></a><p id="hint-sv-2">Välj ”Bli testare” och följ länken för att installera appen.</p></li></ol><details><summary>Står det ”App not available”?</summary><p>Kontrollera att du gick med i gruppen i steg 1. Jämför kontot i gruppen med det i webbläsaren och i Play Butik. Välj samma konto på alla tre ställena och öppna steg 2 igen.</p><p>Om Google döljer gruppens konversationer kan du ändå fortsätta. Du behöver bara vara medlem.</p></details></section></div><section aria-labelledby="try-sv" class="try"><div><svg class="art" viewBox="0 0 390 176" width="390" height="176" aria-hidden="true"><use href="#models"/></svg><h2 id="try-sv">Det här kan du prova</h2><p>Välj ”Prova utan brygga” för att testa ett virtuellt vred i fyra rum. Bara ljuset på skärmen ändras.</p><h3>Ett till fyra rum</h3><p class="rooms">I ett rum kan du se vad knapparna gör och dimra som vanligt med din brytare. Har du fler rum kan du växla mellan dem med Dimmer Switch v2 eller Tap Dial.</p></div><div><dl><dt>Hue Tap Switch</dt><dd>Se vad knapparna gör. Du kan också prova att styra riktiga lampor från mobilen. Det är en experimentell funktion.</dd><dt>Dimmer Switch v2</dt><dd>Vill du byta rum? Öppna din dimmer och välj Hue → Växla rum. Lägg rummen i den ordning du vill ha dem.<p>Med ”Håll inne Hue” byter du rum när du släpper knappen. Solknapparna dimrar tända lampor där. Med ”Följ valt rum” kan ett kort tryck på Hue byta scen.</p><p>Välj ”Prova på skärmen” för att testa utan att ändra ljuset hemma.</p></dd><dt>Tap Dial</dt><dd>Behåll ett fast rum för vredet eller låt det följa rummet du väljer med knapparna. Med ”Välj rum först” väljer första trycket rum utan att ändra ljuset. Vrid för att dimra.</dd></dl><details><summary>Innan du provar med en brygga</summary><p>Ställ först in rum och knappar i Philips Hue. För att växla mellan rum behöver du minst två dimbara rum. Dimmer Switch v2 kräver då Hue Bridge v2, 1–10 dimbara lampor per rum och inga motstridiga regler. En fast scen kan avbryta ett dygnsschema som Naturligt ljus.</p><p>På Hue Bridge v2 har vi provat Dimmer Switch v2 i två rum och Tap Dial i fyra. Övriga antal rum har vi bara provat i simulering. Bridge Pro är oprövad.</p><p>Har du sparat på bryggan? Återställ i samma app på samma telefon innan du ändrar brytaren i Hue, byter telefon, rensar appdata eller avinstallerar. Vänta på bekräftelsen.</p><p><strong>Dimmer Switch v2</strong> · Öppna dimmern och välj Återställ knapparna.</p><p><strong>Tap Dial</strong> · Välj Brygga → Återställ vredet.</p></details></div></section><section class="feedback" aria-labelledby="feedback-sv"><div><h2 id="feedback-sv">Vad önskar du att din brytare kunde göra?</h2><p>Prova gärna appen några gånger och stanna kvar i testet i minst 14 dagar. Berätta vilken brytare du har, vilken knapp du vill trycka på och vad som ska hända.</p></div><a href="mailto:manniappstudio@gmail.com?subject=Switches%20for%20Hue%20beta"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" height="21"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Mejla ditt förslag</a></section><footer><a href="https://jmannicode.github.io/switches-for-hue/#sv" rel="noreferrer">Integritetspolicy</a><p>Fristående app från Manni App Studio. Signify ansvarar inte för appen. GitHub Pages sparar besökares IP-adress för säkerhetsändamål.</p></footer></div><div class="page" lang="en"><div class="columns"><div class="movie"><div class="clips" role="group" aria-label="Choose a video"><a href="Tap-Dial-EN.mp4" data-id="dial" data-title="One Tap Dial." data-sub="Two rooms." data-duration="12"
+aria-describedby="alt-en-dial"><span>Tap Dial</span><small>12 s</small></a><span class="sr" id="alt-en-dial">Simulation. Button 2 selects the kitchen without changing the lights. The dial dims just the kitchen. Button 1 selects the living room so the dial can brighten it.</span><a href="Dimmer-v2-EN.mp4" data-id="dimmer" data-title="One dimmer." data-sub="Two rooms." data-duration="14"
+aria-describedby="alt-en-dimmer"><span>Dimmer v2</span><small>14 s</small></a><span class="sr" id="alt-en-dimmer">Dimmer Switch v2 simulation. Hold and release Hue to select the kitchen. The small sun dims just the kitchen. After 30 seconds the sun buttons control the living room again.</span><a href="Tap-Dial-Lights-EN.mp4" data-id="lights" data-title="One room." data-sub="Five lights." data-duration="12"
+aria-describedby="alt-en-lights note-en"><span>Pick lights</span><small>Lab · 12 s</small></a><span class="sr" id="alt-en-lights">Test home simulation. Button 2 on the Tap Dial selects two of the five kitchen lights. The dial dims both pendants from 92 to 2 percent. The other three stay at 92 percent.</span></div><a class="preview" href="Tap-Dial-EN.mp4" aria-describedby="alt-en-dial"><span class="demo-title">One Tap Dial.<br><span>Two rooms.</span></span><span class="play"><svg aria-hidden="true" width="16" height="16"><use href="#triangle"/></svg><span class="watch-label">Play · 12 s</span></span></a><div class="film" hidden><video playsinline loop muted preload="none" width="1080" height="1350" aria-label="Tap Dial · 12 s" aria-describedby="alt-en-dial"></video><progress aria-hidden="true" max="12" value="0"></progress><div class="film-bar"><button type="button" class="toggle"><span class="stop"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>Pause</span><span class="start"><svg aria-hidden="true" width="16" height="16"><use href="#triangle"/></svg>Play</span></button><button type="button" class="signup">Go to sign-up<span aria-hidden="true">↓</span></button></div><a class="fallback" hidden href="Tap-Dial-EN.mp4">Open the video directly</a></div><p class="lab-note" id="note-en" hidden>Test home preview. Selecting individual lights isn’t in the Google Play beta yet.</p></div><section aria-labelledby="heading-en" class="steps"><p class="tag">Free · 18+</p><h1 id="heading-en">Try the Android beta</h1><p class="lead">You can try the demo without Hue hardware. Use your Google Play account for both steps.</p><ol role="list"><li><a class="action" data-group aria-describedby="hint-en-1" href="https://groups.google.com/g/switches-for-hue-beta/about" rel="noopener noreferrer" target="_blank"><span class="number" aria-hidden="true">1</span><span>Join the test group<span class="sr"> (opens in a new tab)</span></span><svg aria-hidden="true" width="22" height="22"><use href="#external"/></svg></a><p id="hint-en-1"><span class="initial">Choose “Join group”. Confirm in the pop-up, then close the group tab.</span><strong class="next">Joined the group? Continue to step 2.</strong></p></li><li><a class="action" aria-describedby="hint-en-2" href="https://play.google.com/apps/testing/se.switchesforhue.app" rel="noopener noreferrer" target="_blank"><span class="number" aria-hidden="true">2</span><span>Open Google Play<span class="sr"> (opens in a new tab)</span></span><svg aria-hidden="true" width="22" height="22"><use href="#external"/></svg></a><p id="hint-en-2">Choose “Become a tester” and follow the link to install the app.</p></li></ol><details><summary>Seeing “App not available”?</summary><p>Check that you joined the group in step 1. Compare the accounts you use for the group, your browser and the Play Store. Select the same account in all three places and open step 2 again.</p><p>You can continue even if Google hides the group conversations. You only need to be a member.</p></details></section></div><section aria-labelledby="try-en" class="try"><div><svg class="art" viewBox="0 0 390 176" width="390" height="176" aria-hidden="true"><use href="#models"/></svg><h2 id="try-en">What you can try</h2><p>Choose “Try without a bridge” for a virtual dial and four rooms. Only the lights on screen change.</p><h3>One to four rooms</h3><p class="rooms">In one room, check what the buttons do and dim as usual with your switch. If you have more rooms, you can switch between them with a Dimmer Switch v2 or Tap Dial.</p></div><div><dl><dt>Hue Tap Switch</dt><dd>See what your buttons do. You can also try experimental phone controls that affect real lights.</dd><dt>Dimmer Switch v2</dt><dd>Want to switch rooms? Open your dimmer and choose Hue → Switch rooms. Put the rooms in the order you want.<p>With “Hold Hue”, you switch rooms when you release the button. The sun buttons dim the lights that are on there. With “Follow selected room”, a tap on Hue can change the scene.</p><p>Choose “Try on screen” to test without changing your lights at home.</p></dd><dt>Tap Dial</dt><dd>Keep the dial assigned to one room or let it follow the room you pick with the buttons. With “Select room first”, the first press picks a room without changing the lights. Turn the ring to dim.</dd></dl><details><summary>Before you connect a bridge</summary><p>Set up rooms and buttons in Philips Hue first. Switching rooms requires at least two dimmable rooms. For this, Dimmer Switch v2 needs a Hue Bridge v2, 1–10 dimmable lights per room and no conflicting rules. A fixed scene can stop a schedule such as Natural light.</p><p>On Hue Bridge v2 we tested Dimmer Switch v2 in two rooms and Tap Dial in four. We only simulated the other room counts. Bridge Pro is untested.</p><p>Saved to the bridge? Restore your settings in the same app on the same phone before editing the switch in Hue, changing phones, clearing app data or uninstalling. Wait for confirmation.</p><p><strong>Dimmer Switch v2</strong> · Open your dimmer and choose Restore buttons.</p><p><strong>Tap Dial</strong> · Choose Bridge → Restore dial.</p></details></div></section><section class="feedback" aria-labelledby="feedback-en"><div><h2 id="feedback-en">What do you wish your switch could do?</h2><p>Please try the app a few times and stay enrolled for at least 14 days. Tell me which switch you have, which button you want to press and what should happen.</p></div><a href="mailto:manniappstudio@gmail.com?subject=Switches%20for%20Hue%20beta"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="21" height="21"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email your idea</a></section><footer><a href="https://jmannicode.github.io/switches-for-hue/#en" rel="noreferrer">Privacy policy</a><p>An independent app by Manni App Studio. Signify is not responsible for the app. GitHub Pages logs visitors’ IP addresses for security purposes.</p></footer></div></main></body></html>
